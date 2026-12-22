@@ -1,0 +1,103 @@
+{
+  "name": "@listen-fire/mailgun",
+  "license": "Apache-2.0",
+  "version": "0.19.0",
+  "publishTo": "ghcr.io/listen-fire/mailgun",
+  "description": "Inbound email through Mailgun as a module (`@lf/mailgun`): each message Mailgun posts from the address you set up, checked by its signature, with its fields and attachments. Built as a WebAssembly component.",
+  "engines": {
+    "node": ">=24.20.0 <25"
+  },
+  "scripts": {
+    "code:type-check": "tsc --pretty --noEmit",
+    "test": "jest --config jest.config.cjs",
+    "build:npm": "node ../../scripts/build-npm-package.mjs .",
+    "build:component": "lf-build-component"
+  },
+  "main": "index.ts",
+  "types": "index.ts",
+  "type": "commonjs",
+  "lf": {
+    "name": "@lf/mailgun",
+    "component": "dist/mailgun.wasm",
+    "capabilities": [
+      "files"
+    ],
+    "reaches": [],
+    "reachesAnyHost": "Mailgun stores each attachment on a storage host that differs by region, and a package cannot name a pattern of hosts.",
+    "kit": {
+      "fake": [
+        "node",
+        "__test__/serve_fake.cjs"
+      ],
+      "credential": {
+        "answers": [
+          "kit-mailgun-key",
+          "mg.kit.test"
+        ]
+      },
+      "writes": "kit-writes",
+      "deliveries": {
+        "webhookSecret": "kit-mailgun-signing-key",
+        "programs": {
+          "read_attachment": {
+            "fakeMakes": "signed_with_attachment"
+          }
+        },
+        "refused": {
+          "bad_signature": {
+            "fakeMakes": "bad_signature",
+            "expect": "signature_invalid"
+          }
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@listen-fire/module-kit": "^0.18.0"
+  },
+  "peerDependencies": {
+    "@listen-fire/engine": ">=0.12.0 <1.0.0",
+    "@listen-fire/engine-contracts": ">=0.12.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@listen-fire/engine": "^0.18.0",
+    "@listen-fire/engine-contracts": "^0.18.0",
+    "@types/jest": "29.5.14",
+    "@types/node": "20.16.5",
+    "componentize-qjs": "0.6.1",
+    "esbuild": "0.27.4",
+    "typescript": "5.5.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/listen-fire/mailgun.git",
+    "directory": "modules/mailgun"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./*": {
+        "types": "./dist/*.d.ts",
+        "default": "./dist/*.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "typesVersions": {
+      "*": {
+        "*": [
+          "dist/*",
+          "*"
+        ]
+      }
+    }
+  }
+}
